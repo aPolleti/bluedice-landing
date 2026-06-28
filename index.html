@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BlueDice Scout — Inteligência de Produto para Vendedores Amazon</title>
+<meta name="description" content="Plataforma de analytics para vendedores Amazon. Analise oportunidades de produto com dados reais, scoring proprietário e automação de preços." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0A0E1A;
+    --surface: #131929;
+    --surface2: #1A2236;
+    --blue: #2D7EF8;
+    --blue-dim: #1A4FA0;
+    --text: #F0F4FF;
+    --muted: #8A96B0;
+    --border: rgba(255,255,255,0.08);
+    --green: #22D3A0;
+    --amber: #F59E0B;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+
+  .nav-logo span { color: var(--blue); }
+
+  .lang-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .lang-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .lang-btn.active { background: var(--blue); color: #fff; }
+
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 2rem 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 600px;
+    background: radial-gradient(ellipse, rgba(45,126,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(45,126,248,0.12);
+    border: 1px solid rgba(45,126,248,0.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #7DB5FC;
+    margin-bottom: 2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--blue);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    max-width: 800px;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 .accent { color: var(--blue); }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 580px;
+    margin-bottom: 2.5rem;
+    line-height: 1.75;
+  }
+
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto 2.5rem;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .score-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+  }
+
+  .score-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .score-card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .score-badge {
+    background: rgba(34,211,160,0.1);
+    border: 1px solid rgba(34,211,160,0.25);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .product-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .product-icon {
+    width: 40px; height: 40px;
+    background: var(--surface2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .product-name { font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 2px; }
+  .product-meta { font-size: 12px; color: var(--muted); }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .metric-item { background: var(--surface2); border-radius: 10px; padding: 10px 12px; }
+  .metric-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 3px; }
+  .metric-value { font-size: 15px; font-weight: 600; color: var(--text); }
+  .metric-value.good { color: var(--green); }
+  .metric-value.warn { color: var(--amber); }
+
+  .score-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .score-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+
+  .score-number {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  .score-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    width: 0%;
+    transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--font-body);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: var(--font-body);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.04); }
+
+  .section {
+    padding: 96px 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    max-width: 700px;
+    margin-bottom: 1rem;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    max-width: 600px;
+    margin-bottom: 3rem;
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .problem-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem;
+  }
+
+  .problem-icon { font-size: 1.5rem; margin-bottom: 1rem; display: block; }
+
+  .problem-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .problem-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem;
+    transition: border-color 0.25s;
+  }
+
+  .feature-card:hover { border-color: rgba(45,126,248,0.3); }
+
+  .feature-num {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 1rem;
+    letter-spacing: 0.08em;
+  }
+
+  .feature-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.65rem;
+    letter-spacing: -0.01em;
+  }
+
+  .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  .cta-section {
+    padding: 96px 2rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(45,126,248,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-box { max-width: 600px; margin: 0 auto; }
+  .cta-box h2 { max-width: 100%; margin-bottom: 1rem; }
+
+  .email-form {
+    display: flex;
+    gap: 10px;
+    max-width: 440px;
+    margin: 2rem auto 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .email-input {
+    flex: 1;
+    min-width: 220px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 15px;
+    color: var(--text);
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .email-input::placeholder { color: var(--muted); }
+  .email-input:focus { border-color: rgba(45,126,248,0.5); }
+
+  .form-note { font-size: 13px; color: var(--muted); margin-top: 1rem; }
+
+  .success-msg {
+    display: none;
+    background: rgba(34,211,160,0.08);
+    border: 1px solid rgba(34,211,160,0.2);
+    border-radius: 10px;
+    padding: 14px 20px;
+    color: var(--green);
+    font-weight: 500;
+    font-size: 14px;
+    margin-top: 1rem;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    nav { padding: 0 1rem; }
+    .section { padding: 64px 1.25rem; }
+    .hero { padding: 100px 1.25rem 64px; }
+    .score-card { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">Blue<span>Dice</span> Scout</a>
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btn-pt" onclick="setLang('pt')">
+      <svg width="18" height="13" viewBox="0 0 18 13" fill="none"><rect width="18" height="13" fill="#009C3B"/><rect x="5" width="8" height="13" fill="#FFDF00"/><circle cx="9" cy="6.5" r="3" fill="#002776"/></svg>
+      PT
+    </button>
+    <button class="lang-btn" id="btn-en" onclick="setLang('en')">
+      <svg width="18" height="13" viewBox="0 0 18 13" fill="none"><rect width="18" height="13" fill="#B22234"/><rect y="1" width="18" height="1" fill="white"/><rect y="3" width="18" height="1" fill="white"/><rect y="5" width="18" height="1" fill="white"/><rect y="7" width="18" height="1" fill="white"/><rect y="9" width="18" height="1" fill="white"/><rect y="11" width="18" height="1" fill="white"/><rect width="7" height="7" fill="#3C3B6E"/></svg>
+      EN
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow" data-pt="Plataforma de inteligência para vendedores Amazon" data-en="Product intelligence platform for Amazon sellers">
+    Plataforma de inteligência para vendedores Amazon
+  </div>
+
+  <h1>
+    <span data-pt="Decisões de produto baseadas" data-en="Product decisions based">Decisões de produto baseadas</span><br/>
+    <span class="accent" data-pt="em dados, não em intuição." data-en="on data, not intuition.">em dados, não em intuição.</span>
+  </h1>
+
+  <p class="hero-sub" data-pt="BlueDice Scout coleta e estrutura dados de mercado da Amazon em tempo real — BSR, avaliações, competitividade e precificação — consolidando tudo em um Opportunity Score para orientar suas decisões de sourcing com precisão." data-en="BlueDice Scout collects and structures Amazon market data in real time — BSR, reviews, competition and pricing — consolidating everything into an Opportunity Score to guide your sourcing decisions with precision.">
+    BlueDice Scout coleta e estrutura dados de mercado da Amazon em tempo real — BSR, avaliações, competitividade e precificação — consolidando tudo em um Opportunity Score para orientar suas decisões de sourcing com precisão.
+  </p>
+
+  <div class="score-card" aria-label="Exemplo de análise de produto">
+    <div class="score-card-header">
+      <span class="score-card-title" data-pt="ANÁLISE DE OPORTUNIDADE" data-en="OPPORTUNITY ANALYSIS">ANÁLISE DE OPORTUNIDADE</span>
+      <span class="score-badge" data-pt="Alta Oportunidade" data-en="High Opportunity">Alta Oportunidade</span>
+    </div>
+    <div class="product-row">
+      <div class="product-icon">🎒</div>
+      <div>
+        <div class="product-name" data-pt="Anti-theft Ergonomic Backpack 30L" data-en="Anti-theft Ergonomic Backpack 30L">Anti-theft Ergonomic Backpack 30L</div>
+        <div class="product-meta" data-pt="Categoria: Bags &amp; Luggage · Amazon US" data-en="Category: Bags &amp; Luggage · Amazon US">Categoria: Bags &amp; Luggage · Amazon US</div>
+      </div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-item">
+        <div class="metric-label">BSR</div>
+        <div class="metric-value good">#1,240</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label" data-pt="Vendedores" data-en="Sellers">Vendedores</div>
+        <div class="metric-value warn">3</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label" data-pt="Avaliações" data-en="Reviews">Avaliações</div>
+        <div class="metric-value">847</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label" data-pt="Preço médio" data-en="Avg. price">Preço médio</div>
+        <div class="metric-value">$34.90</div>
+      </div>
+    </div>
+    <div class="score-row">
+      <span class="score-label">Opportunity Score</span>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" id="score-bar"></div>
+      </div>
+      <span class="score-number" id="score-num">0</span>
+    </div>
+  </div>
+
+  <div class="hero-cta">
+    <a href="#waitlist" class="btn-primary" data-pt="Solicitar acesso antecipado" data-en="Request early access">Solicitar acesso antecipado</a>
+    <a href="#features" class="btn-secondary" data-pt="Conhecer a plataforma" data-en="Explore the platform">Conhecer a plataforma</a>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- PROBLEM -->
+<div class="section">
+  <div class="section-eyebrow" data-pt="CONTEXTO DE MERCADO" data-en="MARKET CONTEXT">CONTEXTO DE MERCADO</div>
+  <h2 data-pt="O mercado Amazon exige análise estruturada. A maioria das ferramentas disponíveis não foi projetada para isso." data-en="The Amazon marketplace demands structured analysis. Most available tools were not designed for that.">
+    O mercado Amazon exige análise estruturada. A maioria das ferramentas disponíveis não foi projetada para isso.
+  </h2>
+  <p class="section-sub" data-pt="Plataformas consolidadas como Helium 10 e Jungle Scout oferecem recursos relevantes, mas foram concebidas com foco no mercado norte-americano e em operações de escala. Para vendedores que atuam — ou pretendem atuar — no marketplace dos EUA a partir do Brasil, há uma lacuna clara entre o que essas ferramentas entregam e o que o contexto operacional exige." data-en="Established platforms like Helium 10 and Jungle Scout offer relevant capabilities, but were conceived with a focus on the North American market and large-scale operations. For sellers operating — or planning to operate — in the US marketplace from Brazil, there is a clear gap between what these tools deliver and what the operational context demands.">
+    Plataformas consolidadas como Helium 10 e Jungle Scout oferecem recursos relevantes, mas foram concebidas com foco no mercado norte-americano e em operações de escala. Para vendedores que atuam — ou pretendem atuar — no marketplace dos EUA a partir do Brasil, há uma lacuna clara entre o que essas ferramentas entregam e o que o contexto operacional exige.
+  </p>
+
+  <div class="problem-grid">
+    <div class="problem-card">
+      <span class="problem-icon">🌐</span>
+      <div class="problem-title" data-pt="Ferramentas projetadas para outro contexto" data-en="Tools designed for a different context">Ferramentas projetadas para outro contexto</div>
+      <p class="problem-desc" data-pt="Helium 10, Jungle Scout e similares foram desenvolvidos para sellers americanos com operações estabelecidas localmente. Sua lógica de navegação, terminologia e suporte partem do pressuposto de que o usuário já está inserido naquele ecossistema — o que raramente é o caso para quem está ingressando no mercado a partir de outro país. A curva de adaptação é real e frequentemente subestimada." data-en="Helium 10, Jungle Scout and similar platforms were developed for American sellers with locally established operations. Their navigation logic, terminology and support assume the user is already embedded in that ecosystem — which is rarely the case for those entering the market from another country. The adaptation curve is real and frequently underestimated.">
+        Helium 10, Jungle Scout e similares foram desenvolvidos para sellers americanos com operações estabelecidas localmente. Sua lógica de navegação, terminologia e suporte partem do pressuposto de que o usuário já está inserido naquele ecossistema — o que raramente é o caso para quem está ingressando no mercado a partir de outro país. A curva de adaptação é real e frequentemente subestimada.
+      </p>
+    </div>
+    <div class="problem-card">
+      <span class="problem-icon">💰</span>
+      <div class="problem-title" data-pt="Estrutura de custo incompatível com a fase inicial" data-en="Cost structure incompatible with the early stage">Estrutura de custo incompatível com a fase inicial</div>
+      <p class="problem-desc" data-pt="Os planos dessas plataformas são precificados em dólar e estruturados para quem já possui volume de operação. Para um seller em fase de validação ou expansão de portfólio, o custo de acesso às ferramentas pode superar a margem dos próprios produtos analisados." data-en="These platforms are priced in USD and structured for sellers who already have operational volume. For a seller in the validation or portfolio expansion phase, the cost of tool access can exceed the margin of the products being analyzed.">
+        Os planos dessas plataformas são precificados em dólar e estruturados para quem já possui volume de operação. Para um seller em fase de validação ou expansão de portfólio, o custo de acesso às ferramentas pode superar a margem dos próprios produtos analisados.
+      </p>
+    </div>
+    <div class="problem-card">
+      <span class="problem-icon">📊</span>
+      <div class="problem-title" data-pt="Dados sem síntese decisória" data-en="Data without decision synthesis">Dados sem síntese decisória</div>
+      <p class="problem-desc" data-pt="BSR, volume de avaliações, densidade competitiva e histórico de preço existem em múltiplas fontes, mas raramente são consolidados em uma métrica acionável. O trabalho de correlacionar essas variáveis recai sobre o seller — o que torna a análise lenta, subjetiva e difícil de escalar." data-en="BSR, review volume, competitive density and price history exist across multiple sources, but are rarely consolidated into an actionable metric. The work of correlating these variables falls on the seller — making analysis slow, subjective and difficult to scale.">
+        BSR, volume de avaliações, densidade competitiva e histórico de preço existem em múltiplas fontes, mas raramente são consolidados em uma métrica acionável. O trabalho de correlacionar essas variáveis recai sobre o seller — o que torna a análise lenta, subjetiva e difícil de escalar.
+      </p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- FEATURES -->
+<div class="section" id="features">
+  <div class="section-eyebrow" data-pt="A PLATAFORMA" data-en="THE PLATFORM">A PLATAFORMA</div>
+  <h2 data-pt="Análise de produto estruturada, do sourcing à precificação." data-en="Structured product analysis, from sourcing to pricing.">
+    Análise de produto estruturada, do sourcing à precificação.
+  </h2>
+  <p class="section-sub" data-pt="Uma plataforma desenvolvida para o seller que opera no mercado Amazon com rigor analítico — independentemente do país de origem." data-en="A platform built for the seller who operates in the Amazon marketplace with analytical rigor — regardless of country of origin.">
+    Uma plataforma desenvolvida para o seller que opera no mercado Amazon com rigor analítico — independentemente do país de origem.
+  </p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-num">01</div>
+      <div class="feature-title" data-pt="Opportunity Score proprietário" data-en="Proprietary Opportunity Score">Opportunity Score proprietário</div>
+      <p class="feature-desc" data-pt="Algoritmo que pondera BSR (35%), volume de avaliações (25%), densidade de vendedores (20%), posicionamento de preço (10%) e rating (10%) em uma escala de 0 a 100 — convertendo variáveis dispersas em uma métrica comparável e auditável." data-en="Algorithm that weights BSR (35%), review volume (25%), seller density (20%), price positioning (10%) and rating (10%) on a 0–100 scale — converting dispersed variables into a comparable and auditable metric.">
+        Algoritmo que pondera BSR (35%), volume de avaliações (25%), densidade de vendedores (20%), posicionamento de preço (10%) e rating (10%) em uma escala de 0 a 100 — convertendo variáveis dispersas em uma métrica comparável e auditável.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">02</div>
+      <div class="feature-title" data-pt="Busca por categoria e palavra-chave" data-en="Category and keyword search">Busca por categoria e palavra-chave</div>
+      <p class="feature-desc" data-pt="Pesquise produtos diretamente no marketplace Amazon e visualize os scores calculados em tempo real para cada resultado. Filtre por categoria, faixa de preço ou ranking para refinar a análise conforme sua estratégia." data-en="Search products directly on the Amazon marketplace and view scores calculated in real time for each result. Filter by category, price range or ranking to refine analysis according to your strategy.">
+        Pesquise produtos diretamente no marketplace Amazon e visualize os scores calculados em tempo real para cada resultado. Filtre por categoria, faixa de preço ou ranking para refinar a análise conforme sua estratégia.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">03</div>
+      <div class="feature-title" data-pt="Monitoramento de Buy Box" data-en="Buy Box monitoring">Monitoramento de Buy Box</div>
+      <p class="feature-desc" data-pt="Acompanhamento contínuo da titularidade do Buy Box nos seus produtos ativos. Alertas configuráveis permitem identificar mudanças competitivas e agir antes que impactem seu volume de vendas." data-en="Continuous tracking of Buy Box ownership on your active products. Configurable alerts allow you to identify competitive shifts and act before they impact your sales volume.">
+        Acompanhamento contínuo da titularidade do Buy Box nos seus produtos ativos. Alertas configuráveis permitem identificar mudanças competitivas e agir antes que impactem seu volume de vendas.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">04</div>
+      <div class="feature-title" data-pt="Reprecificação automática por regras" data-en="Rule-based automatic repricing">Reprecificação automática por regras</div>
+      <p class="feature-desc" data-pt="Defina parâmetros de preço mínimo e máximo por produto. O sistema ajusta automaticamente o posicionamento de preço para manter ou recuperar o Buy Box dentro dos limites de margem que você estabelece." data-en="Define minimum and maximum price parameters per product. The system automatically adjusts price positioning to maintain or recover the Buy Box within the margin limits you set.">
+        Defina parâmetros de preço mínimo e máximo por produto. O sistema ajusta automaticamente o posicionamento de preço para manter ou recuperar o Buy Box dentro dos limites de margem que você estabelece.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">05</div>
+      <div class="feature-title" data-pt="Exportação estruturada de dados" data-en="Structured data export">Exportação estruturada de dados</div>
+      <p class="feature-desc" data-pt="Exporte qualquer conjunto de resultados — com todos os indicadores e scores — para CSV ou Excel. Compatível com planilhas, ERPs e ferramentas de BI, para integrar a análise ao seu fluxo de trabalho existente." data-en="Export any result set — with all indicators and scores — to CSV or Excel. Compatible with spreadsheets, ERPs and BI tools, to integrate analysis into your existing workflow.">
+        Exporte qualquer conjunto de resultados — com todos os indicadores e scores — para CSV ou Excel. Compatível com planilhas, ERPs e ferramentas de BI, para integrar a análise ao seu fluxo de trabalho existente.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">06</div>
+      <div class="feature-title" data-pt="Interface em português, lógica global" data-en="Portuguese interface, global logic">Interface em português, lógica global</div>
+      <p class="feature-desc" data-pt="A plataforma opera sobre o marketplace Amazon US — o maior e mais competitivo do mundo — com interface, documentação e suporte em português. Sem perda de funcionalidade, sem adaptações superficiais." data-en="The platform operates on the Amazon US marketplace — the largest and most competitive in the world — with interface, documentation and support in Portuguese. No loss of functionality, no superficial adaptations.">
+        A plataforma opera sobre o marketplace Amazon US — o maior e mais competitivo do mundo — com interface, documentação e suporte em português. Sem perda de funcionalidade, sem adaptações superficiais.
+      </p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- CTA -->
+<div class="cta-section" id="waitlist">
+  <div class="cta-box">
+    <div class="section-eyebrow" data-pt="ACESSO ANTECIPADO" data-en="EARLY ACCESS">ACESSO ANTECIPADO</div>
+    <h2 data-pt="A plataforma está em desenvolvimento. Registre seu interesse." data-en="The platform is in development. Register your interest.">
+      A plataforma está em desenvolvimento. Registre seu interesse.
+    </h2>
+    <p class="section-sub" style="margin: 0 auto;" data-pt="Os primeiros usuários terão acesso gratuito durante o período de validação e participarão diretamente na definição de funcionalidades prioritárias." data-en="Early users will have free access during the validation period and will participate directly in defining priority features.">
+      Os primeiros usuários terão acesso gratuito durante o período de validação e participarão diretamente na definição de funcionalidades prioritárias.
+    </p>
+    <div class="email-form">
+      <input type="email" class="email-input" id="email-input" placeholder="seu@email.com" />
+      <button class="btn-primary" onclick="submitEmail()" data-pt="Registrar interesse" data-en="Register interest">Registrar interesse</button>
+    </div>
+    <div class="success-msg" id="success-msg" data-pt="Registro recebido. Entraremos em contato quando o acesso estiver disponível." data-en="Registration received. We'll reach out when access becomes available.">
+      Registro recebido. Entraremos em contato quando o acesso estiver disponível.
+    </div>
+    <p class="form-note" data-pt="Sem compromisso. Seus dados não serão compartilhados." data-en="No commitment. Your data will not be shared.">Sem compromisso. Seus dados não serão compartilhados.</p>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 BlueDice Scout · <span data-pt="Todos os direitos reservados." data-en="All rights reserved.">Todos os direitos reservados.</span></p>
+</footer>
+
+<script>
+  let currentLang = 'pt';
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+      el.textContent = el.getAttribute('data-' + lang);
+    });
+    document.getElementById('btn-pt').classList.toggle('active', lang === 'pt');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+    document.getElementById('email-input').placeholder = lang === 'pt' ? 'seu@email.com' : 'your@email.com';
+  }
+
+  function animateScore() {
+    const bar = document.getElementById('score-bar');
+    const num = document.getElementById('score-num');
+    const target = 87;
+    let current = 0;
+    const duration = 2000;
+    const startTime = performance.now();
+
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      current = Math.round(target * eased);
+      num.textContent = current;
+      bar.style.width = (current / 100 * 100) + '%';
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function submitEmail() {
+    const input = document.getElementById('email-input');
+    const msg = document.getElementById('success-msg');
+    if (!input.value || !input.value.includes('@')) {
+      input.style.borderColor = 'rgba(239,68,68,0.6)';
+      setTimeout(() => input.style.borderColor = '', 1500);
+      return;
+    }
+    input.closest('.email-form').style.display = 'none';
+    msg.style.display = 'block';
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) { animateScore(); observer.disconnect(); }
+    });
+  }, { threshold: 0.3 });
+
+  observer.observe(document.getElementById('score-bar'));
+</script>
+</body>
+</html>
