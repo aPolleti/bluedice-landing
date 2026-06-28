@@ -673,12 +673,15 @@
     <p class="section-sub" style="margin: 0 auto;" data-pt="Os primeiros usuários terão acesso gratuito durante o período de validação e participarão diretamente na definição de funcionalidades prioritárias." data-en="Early users will have free access during the validation period and will participate directly in defining priority features.">
       Os primeiros usuários terão acesso gratuito durante o período de validação e participarão diretamente na definição de funcionalidades prioritárias.
     </p>
-    <div class="email-form">
-      <input type="email" class="email-input" id="email-input" placeholder="seu@email.com" />
+    <div class="email-form" id="email-form">
+      <input type="email" class="email-input" id="email-input" placeholder="seu@email.com" required />
       <button class="btn-primary" onclick="submitEmail()" data-pt="Registrar interesse" data-en="Register interest">Registrar interesse</button>
     </div>
     <div class="success-msg" id="success-msg" data-pt="Registro recebido. Entraremos em contato quando o acesso estiver disponível." data-en="Registration received. We'll reach out when access becomes available.">
       Registro recebido. Entraremos em contato quando o acesso estiver disponível.
+    </div>
+    <div class="success-msg" id="error-msg" style="color: #f87171; border-color: rgba(248,113,113,0.25); background: rgba(248,113,113,0.08);" data-pt="Algo deu errado. Tente novamente em instantes." data-en="Something went wrong. Please try again shortly.">
+      Algo deu errado. Tente novamente em instantes.
     </div>
     <p class="form-note" data-pt="Sem compromisso. Seus dados não serão compartilhados." data-en="No commitment. Your data will not be shared.">Sem compromisso. Seus dados não serão compartilhados.</p>
   </div>
@@ -722,25 +725,80 @@
     requestAnimationFrame(step);
   }
 
-  function submitEmail() {
+  async function submitEmail() {
     const input = document.getElementById('email-input');
-    const msg = document.getElementById('success-msg');
+    const btn = document.querySelector('#email-form .btn-primary');
+    const successMsg = document.getElementById('success-msg');
+    const errorMsg = document.getElementById('error-msg');
+
     if (!input.value || !input.value.includes('@')) {
       input.style.borderColor = 'rgba(239,68,68,0.6)';
       setTimeout(() => input.style.borderColor = '', 1500);
       return;
     }
-    input.closest('.email-form').style.display = 'none';
-    msg.style.display = 'block';
+
+    const originalText = btn.textContent;
+    btn.textContent = currentLang === 'pt' ? 'Enviando...' : 'Sending...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('https://formspree.io/f/mjgqrqwr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email: input.value })
+      });
+
+      if (res.ok) {
+        document.getElementById('email-form').style.display = 'none';
+        successMsg.style.display = 'block';
+      } else {
+        btn.textContent = originalText;
+        btn.disabled = false;
+        errorMsg.style.display = 'block';
+        setTimeout(() => errorMsg.style.display = 'none', 4000);
+      }
+    } catch (e) {
+      btn.textContent = originalText;
+      btn.disabled = false;
+      errorMsg.style.display = 'block';
+      setTimeout(() => errorMsg.style.display = 'none', 4000);
+    }
   }
 
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) { animateScore(); observer.disconnect(); }
-    });
-  }, { threshold: 0.3 });
+  function tryAnimateScore() {
+    const bar = document.getElementById('score-bar');
+    const num = document.getElementById('score-num');
+    if (!bar || !num) return;
+    const target = 87;
+    const duration = 2200;
+    const startTime = performance.now();
 
-  observer.observe(document.getElementById('score-bar'));
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(target * eased);
+      num.textContent = current;
+      bar.style.width = current + '%';
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  const scoreObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tryAnimateScore();
+        scoreObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  const scoreEl = document.getElementById('score-bar');
+  if (scoreEl) {
+    scoreObserver.observe(scoreEl);
+    setTimeout(() => { tryAnimateScore(); scoreObserver.disconnect(); }, 800);
+  }
 </script>
 </body>
 </html>
